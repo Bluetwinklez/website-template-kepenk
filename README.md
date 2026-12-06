@@ -19,14 +19,16 @@ The sample business content is Turkish and can be customized in HTML and through
 ## Local setup
 
 ```bash
-git clone https://github.com/Bluetwinklez/website-tempalte-kepenk.git
-cd website-tempalte-kepenk
+git clone https://github.com/Bluetwinklez/website-template-kepenk.git
+cd website-template-kepenk
 npm install
 npm run check
 npm test
 ```
 
 Use Node 22 or newer. Create a Firebase project, enable Email/Password Authentication, create Firestore and Storage, and copy your web application's public configuration into `public/js/firebase-config.js`. Firebase web configuration identifies a project; the deployed security rules protect its data.
+
+For a local preview of the older landing-page templates, run `node generate.js`; it writes a new ignored `legacy-preview-*/` folder. Firebase Hosting still serves the checked-in `public/` tree, which the preview generator does not change.
 
 ## Administrator provisioning
 

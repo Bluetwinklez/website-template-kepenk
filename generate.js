@@ -1,5 +1,5 @@
 // Statik site üretici. Bağımlılık yok — sadece Node fs/path.
-// Kullanım: node generate.js  (constants.json'u okur, public/ klasörünü üretir)
+// Kullanım: node generate.js  (constants.json'u okuyup ayrı bir yerel önizleme üretir)
 const fs = require("fs");
 const path = require("path");
 
@@ -14,10 +14,16 @@ function render(template, vars) {
   });
 }
 
-const publicDir = path.join(root, "public");
-const bolgelerDir = path.join(publicDir, "bolgeler");
-fs.rmSync(publicDir, { recursive: true, force: true });
-fs.mkdirSync(bolgelerDir, { recursive: true });
+for (const region of data.regions) {
+  if (typeof region.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(region.slug)) {
+    throw new Error("Geçersiz bölge kısa adı");
+  }
+}
+// Hosting serves the checked-in public/ tree, including the admin panel.
+// A fresh directory prevents any run from replacing that site or an earlier preview.
+const previewDir = fs.mkdtempSync(path.join(root, "legacy-preview-"));
+const bolgelerDir = path.join(previewDir, "bolgeler");
+fs.mkdirSync(bolgelerDir);
 
 // Ana sayfa
 const regionChips = data.regions
@@ -25,7 +31,7 @@ const regionChips = data.regions
   .join("\n      ");
 const indexTpl = fs.readFileSync(path.join(root, "templates", "index.html"), "utf8");
 fs.writeFileSync(
-  path.join(publicDir, "index.html"),
+  path.join(previewDir, "index.html"),
   render(indexTpl, { ...data, regionChips })
 );
 
@@ -37,7 +43,7 @@ for (const region of data.regions) {
 }
 
 // Paylaşılan statikler
-fs.copyFileSync(path.join(root, "style.css"), path.join(publicDir, "style.css"));
-fs.copyFileSync(path.join(root, "script.js"), path.join(publicDir, "script.js"));
+fs.copyFileSync(path.join(root, "style.css"), path.join(previewDir, "style.css"));
+fs.copyFileSync(path.join(root, "script.js"), path.join(previewDir, "script.js"));
 
-console.log(`Üretildi: index.html + ${data.regions.length} bölge sayfası -> public/`);
+console.log(`Üretildi: index.html + ${data.regions.length} bölge sayfası -> ${path.basename(previewDir)}/`);
