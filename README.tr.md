@@ -52,6 +52,7 @@ Tailwind CSS ve Vanilla JavaScript ile hafif ve hızlı olarak geliştirilmiş, 
 │   │   ├── inline-editor.js    # Canlı yerinde tıkla-düzenle motoru
 │   │   ├── maint-gate.js       # Bakım modu kontrolü
 │   │   ├── admin.js            # Yönetim paneli mantığı
+│   │   ├── admin-access.js     # Yönetici yetkisi (admin claim) kontrolü
 │   │   ├── main.js             # Slider, modallar, filtreleme, sayaçlar
 │   │   ├── handlers.js         # Etkinlik ve form dinleyicileri
 │   │   ├── consent.js          # Çerez izin banner'ı
@@ -69,9 +70,12 @@ Tailwind CSS ve Vanilla JavaScript ile hafif ve hızlı olarak geliştirilmiş, 
 
 ### 1. Projeyi Klonlayın
 ```bash
-git clone https://github.com/KULLANICI_ADI/kepenk-web-template.git
-cd kepenk-web-template
+git clone https://github.com/Bluetwinklez/website-template-kepenk.git
+cd website-template-kepenk
+npm install
 ```
+
+Node.js 22 veya üstü gerekir.
 
 ### 2. Firebase Projenizi Hazırlayın
 1. [Firebase Console](https://console.firebase.google.com/) adresine gidin ve yeni bir proje oluşturun.
@@ -94,12 +98,21 @@ window.firebaseConfig = {
 };
 ```
 
-### 4. Şablonu Kendi İşletmenize Göre Özelleştirin
+### 4. Yönetici Yetkisi Verin
+Giriş yapmak tek başına yönetici yetkisi vermez. Panel, yerinde düzenleme ve güvenlik kuralları hesapta `admin: true` yetkisini arar. Firebase projenize yetkili Application Default Credentials ile güvendiğiniz bir bilgisayarda çalıştırın (servis hesabı dosyasını depoya koymayın):
+
+```bash
+npm run admin:grant -- FIREBASE_PROJE_ID YONETICI_KULLANICI_UID
+```
+
+Yetkiyi verdikten sonra panelden çıkıp yeniden giriş yapın.
+
+### 5. Şablonu Kendi İşletmenize Göre Özelleştirin
 - **Marka & Başlıklar:** `public/index.html` ve `public/ek-panel.html` içerisindeki marka adını kendi logonuzla değiştirin.
 - **İletişim & WhatsApp Numarası:** `public/index.html` ve `public/js/main.js` içerisindeki telefon ve WhatsApp bağlantılarını güncelleyin.
 - **İçerik:** İster doğrudan HTML üzerinden isterseniz yönetim panelinden Firestore CMS ile dilediğiniz gibi güncelleyin.
 
-### 5. Dağıtım (Firebase Hosting)
+### 6. Dağıtım (Firebase Hosting)
 Firebase CLI yüklü değilse yükleyin:
 ```bash
 npm install -g firebase-tools
@@ -115,8 +128,8 @@ firebase deploy --only firestore:rules,storage,hosting
 
 ## 🔒 Güvenlik
 
-- **Firestore Rules:** Sadece kimliği doğrulanmış yöneticiler içerik ve ayarları güncelleyebilir; ziyaretçiler yalnızca form talebi oluşturabilir.
-- **Storage Rules:** Yalnızca giriş yapan yöneticiler görsel yükleyebilir.
+- **Firestore Rules:** Sadece `admin: true` yetkisi olan yöneticiler içerik ve ayarları güncelleyebilir; ziyaretçiler yalnızca form talebi oluşturabilir.
+- **Storage Rules:** Yalnızca `admin: true` yetkisi olan yöneticiler görsel yükleyebilir.
 - **HTTP Güvenlik Başlıkları:** `firebase.json` içerisinde önceden tanımlanmış Content-Security-Policy (CSP), Strict-Transport-Security (HSTS), X-Frame-Options ve X-Content-Type-Options başlıkları yer alır.
 
 ---
