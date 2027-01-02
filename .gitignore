@@ -16,3 +16,5 @@ id_rsa
 id_ed25519
 service-account*.json
 credentials.local.json
+
+/legacy-preview-*/

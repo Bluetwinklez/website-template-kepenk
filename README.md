@@ -28,6 +28,8 @@ npm test
 
 Use Node 22 or newer. Create a Firebase project, enable Email/Password Authentication, create Firestore and Storage, and copy your web application's public configuration into `public/js/firebase-config.js`. Firebase web configuration identifies a project; the deployed security rules protect its data.
 
+For a local preview of the older landing-page templates, run `node generate.js`; it writes a new ignored `legacy-preview-*/` folder. Firebase Hosting still serves the checked-in `public/` tree, which the preview generator does not change.
+
 ## Administrator provisioning
 
 **Signing in alone does not grant administration rights.** Firestore writes, private lead access and Storage uploads require a Firebase custom claim with the boolean value `admin: true`. Both the panel and inline editor check the same claim. Ordinary authenticated users are denied.
